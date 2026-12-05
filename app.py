@@ -305,6 +305,27 @@ def submit_review(verse, rating, comment, reviews):
 # WEBSITE INTERFACE
 # ------------------------------------------
 
+
+def show_section(section):
+    sections = [
+        "General Commentary",
+        "Biblical Context",
+        "Historical Context",
+        "Greek Word Study",
+        "Hebrew Word Study",
+        "Cross-References",
+        "Practical Application",
+        "Theologians",
+        "My Study Notes",
+        "Community"
+    ]
+
+    return tuple(
+        gr.update(visible=(section == name))
+        for name in sections
+    )
+
+
 with gr.Blocks(title="Bible Commentary and Study") as app:
 
     gr.Markdown(
@@ -332,154 +353,228 @@ with gr.Blocks(title="Bible Commentary and Study") as app:
         )
 
     gr.Markdown(
-        "Generate your Bible study first. You do not need to select "
-        "a theologian to receive the main commentary."
+        "Generate your Bible study first. Then use the menu below "
+        "to explore each section individually."
     )
 
-    # MAIN COMMENTARY SECTIONS
-    with gr.Tabs():
+    with gr.Row():
 
-        with gr.Tab("General Commentary"):
-            general_output = gr.Markdown()
+        # LEFT SIDEBAR
+        with gr.Column(scale=1, min_width=200):
 
-        with gr.Tab("Biblical Context"):
-            biblical_output = gr.Markdown()
+            gr.Markdown("## Study Menu")
 
-        with gr.Tab("Historical Context"):
-            historical_output = gr.Markdown()
+            section_menu = gr.Radio(
+                choices=[
+                    "General Commentary",
+                    "Biblical Context",
+                    "Historical Context",
+                    "Greek Word Study",
+                    "Hebrew Word Study",
+                    "Cross-References",
+                    "Practical Application",
+                    "Theologians",
+                    "My Study Notes",
+                    "Community"
+                ],
+                value="General Commentary",
+                label="Choose a section",
+                interactive=True
+            )
 
-        with gr.Tab("Greek Word Study"):
-            greek_output = gr.Markdown()
+        # MAIN CONTENT AREA
+        with gr.Column(scale=4):
 
-        with gr.Tab("Hebrew Word Study"):
-            hebrew_output = gr.Markdown()
+            with gr.Column(visible=True) as general_panel:
+                gr.Markdown("## General Commentary")
+                general_output = gr.Markdown(
+                    "Your general commentary will appear here."
+                )
 
-        with gr.Tab("Practical Application"):
-            application_output = gr.Markdown()
+            with gr.Column(visible=False) as biblical_panel:
+                gr.Markdown("## Biblical Context")
+                biblical_output = gr.Markdown(
+                    "Your biblical context will appear here."
+                )
 
-    gr.Markdown("---")
-    gr.Markdown("## Scripture Cross-References")
-    crossref_output = gr.Markdown()
+            with gr.Column(visible=False) as historical_panel:
+                gr.Markdown("## Historical Context")
+                historical_output = gr.Markdown(
+                    "Your historical context will appear here."
+                )
 
-    # OPTIONAL THEOLOGIAN SECTION
+            with gr.Column(visible=False) as greek_panel:
+                gr.Markdown("## Greek Word Study")
+                greek_output = gr.Markdown(
+                    "Your Greek word study will appear here."
+                )
 
-    gr.Markdown("---")
-    gr.Markdown("## Explore Theologians' Commentaries")
+            with gr.Column(visible=False) as hebrew_panel:
+                gr.Markdown("## Hebrew Word Study")
+                hebrew_output = gr.Markdown(
+                    "Your Hebrew word study will appear here."
+                )
 
-    gr.Markdown(
-        "This section is optional. Choose a theologian to explore "
-        "their perspective on the passage you entered above."
-    )
+            with gr.Column(visible=False) as crossref_panel:
+                gr.Markdown("## Scripture Cross-References")
+                crossref_output = gr.Markdown(
+                    "Your cross-references will appear here."
+                )
 
-    with gr.Accordion("Open Theologian Commentary", open=False):
+            with gr.Column(visible=False) as application_panel:
+                gr.Markdown("## Practical Application")
+                application_output = gr.Markdown(
+                    "Your practical application will appear here."
+                )
 
-        theologian_choice = gr.Dropdown(
-            choices=THEOLOGIANS,
-            label="Choose a Theologian",
-            value=None,
-            interactive=True
-        )
+            with gr.Column(visible=False) as theologian_panel:
 
-        theologian_button = gr.Button(
-            "View This Theologian's Commentary"
-        )
+                gr.Markdown("## Explore Theologians' Commentaries")
 
-        theologian_output = gr.Markdown()
+                gr.Markdown(
+                    "Choose a theologian to explore their perspective "
+                    "on the passage you entered above."
+                )
 
-        theologian_button.click(
-            fn=view_theologian_commentary,
-            inputs=[passage, theologian_choice],
-            outputs=[theologian_output]
-        )
+                theologian_choice = gr.Dropdown(
+                    choices=THEOLOGIANS,
+                    label="Choose a Theologian",
+                    value=None,
+                    interactive=True
+                )
 
-    # PERSONAL STUDY SPACE
+                theologian_button = gr.Button(
+                    "View This Theologian's Commentary",
+                    variant="primary"
+                )
 
-    gr.Markdown("---")
-    gr.Markdown("## My Personal Revelation & Study Notes")
+                theologian_output = gr.Markdown()
 
-    gr.Markdown(
-        "Use this space to record your own reflections and what "
-        "you are learning from your Bible study."
-    )
+                theologian_button.click(
+                    fn=view_theologian_commentary,
+                    inputs=[passage, theologian_choice],
+                    outputs=[theologian_output]
+                )
 
-    saved_notes_state = gr.State([])
+            with gr.Column(visible=False) as notes_panel:
 
-    revelation = gr.Textbox(
-        label="My Personal Revelation",
-        placeholder="Write your personal reflections here...",
-        lines=4
-    )
+                gr.Markdown("## My Personal Revelation & Study Notes")
 
-    study_notes = gr.Textbox(
-        label="My Study Notes",
-        placeholder="Write additional observations, questions, and notes...",
-        lines=5
-    )
+                gr.Markdown(
+                    "Record your personal reflections and what you "
+                    "are learning from your Bible study."
+                )
 
-    save_notes_button = gr.Button(
-        "Save My Notes",
-        variant="primary"
-    )
+                saved_notes_state = gr.State([])
 
-    notes_status = gr.Markdown()
-    saved_notes_output = gr.Markdown(
-        "Your saved notes will appear here."
-    )
+                revelation = gr.Textbox(
+                    label="My Personal Revelation",
+                    placeholder="Write your personal reflections here...",
+                    lines=4
+                )
 
-    save_notes_button.click(
-        fn=save_personal_note,
-        inputs=[
-            passage,
-            revelation,
-            study_notes,
-            saved_notes_state
-        ],
+                study_notes = gr.Textbox(
+                    label="My Study Notes",
+                    placeholder="Write additional observations, questions, and notes...",
+                    lines=5
+                )
+
+                save_notes_button = gr.Button(
+                    "Save My Notes",
+                    variant="primary"
+                )
+
+                saved_notes_output = gr.Markdown(
+                    "Your saved notes will appear here."
+                )
+
+                save_notes_button.click(
+                    fn=save_personal_note,
+                    inputs=[
+                        passage,
+                        revelation,
+                        study_notes,
+                        saved_notes_state
+                    ],
+                    outputs=[
+                        saved_notes_state,
+                        saved_notes_output
+                    ]
+                )
+
+            with gr.Column(visible=False) as community_panel:
+
+                gr.Markdown("## Community Comments & Ratings")
+
+                reviews_state = gr.State([])
+
+                rating = gr.Slider(
+                    minimum=1,
+                    maximum=5,
+                    step=1,
+                    value=5,
+                    label="Rate This Bible Study (1–5 Stars)"
+                )
+
+                community_comment = gr.Textbox(
+                    label="Your Comment",
+                    placeholder="Share your thoughts about this Bible passage...",
+                    lines=4
+                )
+
+                submit_review_button = gr.Button(
+                    "Submit Comment & Rating",
+                    variant="primary"
+                )
+
+                community_output = gr.Markdown(
+                    "No community comments yet. Be the first to contribute."
+                )
+
+                submit_review_button.click(
+                    fn=submit_review,
+                    inputs=[
+                        passage,
+                        rating,
+                        community_comment,
+                        reviews_state
+                    ],
+                    outputs=[
+                        reviews_state,
+                        community_output
+                    ]
+                )
+
+    # SIDEBAR NAVIGATION
+    section_menu.change(
+        fn=show_section,
+        inputs=section_menu,
         outputs=[
-            saved_notes_state,
-            saved_notes_output
+            general_panel,
+            biblical_panel,
+            historical_panel,
+            greek_panel,
+            hebrew_panel,
+            crossref_panel,
+            application_panel,
+            theologian_panel,
+            notes_panel,
+            community_panel
         ]
     )
 
-    # COMMUNITY AREA
-
-    gr.Markdown("---")
-    gr.Markdown("## Community Comments & Ratings")
-
-    reviews_state = gr.State([])
-
-    rating = gr.Slider(
-        minimum=1,
-        maximum=5,
-        step=1,
-        value=5,
-        label="Rate This Bible Study (1–5 Stars)"
-    )
-
-    community_comment = gr.Textbox(
-        label="Your Comment",
-        placeholder="Share your thoughts about this Bible passage...",
-        lines=4
-    )
-
-    submit_review_button = gr.Button(
-        "Submit Comment & Rating"
-    )
-
-    community_output = gr.Markdown(
-        "No community comments yet. Be the first to contribute."
-    )
-
-    submit_review_button.click(
-        fn=submit_review,
-        inputs=[
-            passage,
-            rating,
-            community_comment,
-            reviews_state
-        ],
+    # GENERATE ALL COMMENTARY
+    generate_button.click(
+        fn=generate_commentary,
+        inputs=[passage],
         outputs=[
-            reviews_state,
-            community_output
+            general_output,
+            biblical_output,
+            historical_output,
+            greek_output,
+            hebrew_output,
+            crossref_output,
+            application_output
         ]
     )
 
@@ -504,4 +599,7 @@ with gr.Blocks(title="Bible Commentary and Study") as app:
 # LAUNCH WEBSITE
 # ------------------------------------------
 
-app.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", 10000)))
+app.launch(
+    server_name="0.0.0.0",
+    server_port=int(os.environ.get("PORT", 10000))
+)
